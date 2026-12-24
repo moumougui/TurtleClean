@@ -1,0 +1,15 @@
+# Compiled binaries & installers (distributed via GitHub Releases)
+*.exe
+*.dll
+*.pdb
+*.obj
+*.bin
+
+# User settings, logs & local caches
+*_portable_dirs.txt
+*.log
+bin/
+obj/
+.vs/
+*.user
+*.suo
