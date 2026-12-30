@@ -220,7 +220,7 @@ namespace GeekPlus
             _cmbRadarMin.Items.AddRange(new object[] { "大于 100 MB", "大于 200 MB", "大于 500 MB", "大于 1 GB" });
             _cmbRadarMin.SelectedIndex = 0;
 
-            _btnRadarBrowse = MakeSecBtn("指定目录...", 100);
+            _btnRadarBrowse = MakeSecBtn("指定目录...");
             _btnRadarBrowse.Click += delegate
             {
                 using (var fbd = new FolderBrowserDialog())
@@ -233,7 +233,7 @@ namespace GeekPlus
                 }
             };
 
-            _btnRadarScan = MakePrimaryBtn("开始透视扫描", 126);
+            _btnRadarScan = MakePrimaryBtn("开始透视扫描");
             _btnRadarScan.Click += delegate
             {
                 string sel = _cmbRadarDrive.SelectedItem != null ? _cmbRadarDrive.SelectedItem.ToString() : "C:\\";
@@ -261,25 +261,26 @@ namespace GeekPlus
             _lvLarge.DoubleClick += delegate { LocateSelectedLargeFile(); };
             card.Controls.Add(_lvLarge);
 
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 50, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
-            _lblRadarStatus = new Label { Left = 2, Top = 16, Width = 540, Height = 24, ForeColor = _cMuted, Text = "选择磁盘分区并点击“开始透视扫描”，快速揪出占用最大的前 100 个大文件。" };
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 56, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
+            var rightFlow1 = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, BackColor = _cBg, WrapContents = false, FlowDirection = FlowDirection.RightToLeft };
 
-            var btnOpen = MakeSecBtn("定位文件", 94);
-            btnOpen.Location = new Point(560, 10);
-            btnOpen.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            btnOpen.Click += delegate { LocateSelectedLargeFile(); };
-
-            var btnRecycle = MakePrimaryBtn("移入回收站", 108);
-            btnRecycle.Location = new Point(662, 10);
-            btnRecycle.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            btnRecycle.Click += delegate { DeleteSelectedLargeFile(true); };
-
-            var btnPerm = MakeDangerBtn("永久删除", 94);
-            btnPerm.Location = new Point(778, 10);
-            btnPerm.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            var btnPerm = MakeDangerBtn("永久删除");
+            btnPerm.Margin = new Padding(8, 2, 0, 0);
             btnPerm.Click += delegate { DeleteSelectedLargeFile(false); };
 
-            bottom.Controls.AddRange(new Control[] { _lblRadarStatus, btnOpen, btnRecycle, btnPerm });
+            var btnRecycle = MakePrimaryBtn("移入回收站");
+            btnRecycle.Margin = new Padding(8, 2, 0, 0);
+            btnRecycle.Click += delegate { DeleteSelectedLargeFile(true); };
+
+            var btnOpen = MakeSecBtn("定位文件");
+            btnOpen.Margin = new Padding(0, 2, 0, 0);
+            btnOpen.Click += delegate { LocateSelectedLargeFile(); };
+
+            rightFlow1.Controls.AddRange(new Control[] { btnPerm, btnRecycle, btnOpen });
+
+            _lblRadarStatus = new Label { Dock = DockStyle.Fill, ForeColor = _cMuted, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Text = "选择磁盘分区并点击“开始透视扫描”，快速揪出占用最大的前 100 个大文件。" };
+            bottom.Controls.Add(_lblRadarStatus);
+            bottom.Controls.Add(rightFlow1);
 
             panel.Controls.Add(card);
             panel.Controls.Add(bar);
@@ -395,30 +396,30 @@ namespace GeekPlus
             _lvStartup.DoubleClick += delegate { ToggleSelectedStartup(); };
             card.Controls.Add(_lvStartup);
 
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 52, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
-            _lblStartupStatus = new Label { Left = 2, Top = 18, Width = 470, Height = 24, ForeColor = _cMuted, Text = "双击或点击按钮可安全禁用/恢复开机自启动（随时可一键还原）。" };
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 56, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
+            var rightFlow2 = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, BackColor = _cBg, WrapContents = false, FlowDirection = FlowDirection.RightToLeft };
 
-            var btnRefresh = MakeSecBtn("↻ 刷新", 80);
-            btnRefresh.Location = new Point(486, 12);
-            btnRefresh.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            btnRefresh.Click += delegate { LoadStartupTab(); };
-
-            var btnLocate = MakeSecBtn("定位文件", 92);
-            btnLocate.Location = new Point(574, 12);
-            btnLocate.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            btnLocate.Click += delegate { LocateSelectedStartup(); };
-
-            var btnToggle = MakePrimaryBtn("禁用 / 恢复", 112);
-            btnToggle.Location = new Point(674, 12);
-            btnToggle.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            btnToggle.Click += delegate { ToggleSelectedStartup(); };
-
-            var btnDel = MakeDangerBtn("彻底删除", 92);
-            btnDel.Location = new Point(794, 12);
-            btnDel.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            var btnDel = MakeDangerBtn("彻底删除");
+            btnDel.Margin = new Padding(8, 2, 0, 0);
             btnDel.Click += delegate { DeleteSelectedStartup(); };
 
-            bottom.Controls.AddRange(new Control[] { _lblStartupStatus, btnRefresh, btnLocate, btnToggle, btnDel });
+            var btnToggle = MakePrimaryBtn("禁用 / 恢复");
+            btnToggle.Margin = new Padding(8, 2, 0, 0);
+            btnToggle.Click += delegate { ToggleSelectedStartup(); };
+
+            var btnLocate = MakeSecBtn("定位文件");
+            btnLocate.Margin = new Padding(8, 2, 0, 0);
+            btnLocate.Click += delegate { LocateSelectedStartup(); };
+
+            var btnRefresh = MakeSecBtn("↻ 刷新");
+            btnRefresh.Margin = new Padding(0, 2, 0, 0);
+            btnRefresh.Click += delegate { LoadStartupTab(); };
+
+            rightFlow2.Controls.AddRange(new Control[] { btnDel, btnToggle, btnLocate, btnRefresh });
+
+            _lblStartupStatus = new Label { Dock = DockStyle.Fill, ForeColor = _cMuted, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Text = "双击或点击按钮可安全禁用/恢复开机自启动（随时可一键还原）。" };
+            bottom.Controls.Add(_lblStartupStatus);
+            bottom.Controls.Add(rightFlow2);
 
             panel.Controls.Add(card);
             panel.Controls.Add(bottom);
@@ -502,38 +503,15 @@ namespace GeekPlus
                 }
             };
 
-            var topCard = new RoundedCard { Dock = DockStyle.Top, Height = 64, CornerRadius = 12, CardBackColor = _cCard, BorderColor = _cBorder, Padding = new Padding(12) };
-            _txtLockPath = new TextBox
-            {
-                Left = 14,
-                Top = 18,
-                Width = 580,
-                Height = 28,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
-                BackColor = _cElevated,
-                ForeColor = _cText,
-                BorderStyle = BorderStyle.FixedSingle,
-                Text = "把删不掉的文件或文件夹直接拖进此窗口，或点击右侧按钮选择..."
-            };
+            var topCard = new RoundedCard { Dock = DockStyle.Top, Height = 64, CornerRadius = 12, CardBackColor = _cCard, BorderColor = _cBorder, Padding = new Padding(12, 13, 12, 12) };
+            var lockBtnFlow = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, BackColor = _cCard, WrapContents = false, FlowDirection = FlowDirection.RightToLeft };
 
-            var btnPickFile = MakeSecBtn("选文件...", 88);
-            btnPickFile.Location = new Point(604, 15);
-            btnPickFile.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnPickFile.Click += delegate
-            {
-                using (var ofd = new OpenFileDialog())
-                {
-                    if (ofd.ShowDialog(this) == DialogResult.OK)
-                    {
-                        _txtLockPath.Text = ofd.FileName;
-                        InspectLockPath(ofd.FileName);
-                    }
-                }
-            };
+            var btnCheck = MakePrimaryBtn("检测占用");
+            btnCheck.Margin = new Padding(8, 0, 0, 0);
+            btnCheck.Click += delegate { InspectLockPath(_txtLockPath.Text); };
 
-            var btnPickDir = MakeSecBtn("选文件夹...", 96);
-            btnPickDir.Location = new Point(700, 15);
-            btnPickDir.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            var btnPickDir = MakeSecBtn("选文件夹...");
+            btnPickDir.Margin = new Padding(8, 0, 0, 0);
             btnPickDir.Click += delegate
             {
                 using (var fbd = new FolderBrowserDialog())
@@ -546,12 +524,35 @@ namespace GeekPlus
                 }
             };
 
-            var btnCheck = MakePrimaryBtn("检测占用", 94);
-            btnCheck.Location = new Point(804, 15);
-            btnCheck.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCheck.Click += delegate { InspectLockPath(_txtLockPath.Text); };
+            var btnPickFile = MakeSecBtn("选文件...");
+            btnPickFile.Margin = new Padding(8, 0, 0, 0);
+            btnPickFile.Click += delegate
+            {
+                using (var ofd = new OpenFileDialog())
+                {
+                    if (ofd.ShowDialog(this) == DialogResult.OK)
+                    {
+                        _txtLockPath.Text = ofd.FileName;
+                        InspectLockPath(ofd.FileName);
+                    }
+                }
+            };
 
-            topCard.Controls.AddRange(new Control[] { _txtLockPath, btnPickFile, btnPickDir, btnCheck });
+            lockBtnFlow.Controls.AddRange(new Control[] { btnCheck, btnPickDir, btnPickFile });
+
+            var txtWrap = new Panel { Dock = DockStyle.Fill, BackColor = _cCard, Padding = new Padding(0, 4, 8, 0) };
+            _txtLockPath = new TextBox
+            {
+                Dock = DockStyle.Fill,
+                BackColor = _cElevated,
+                ForeColor = _cText,
+                BorderStyle = BorderStyle.FixedSingle,
+                Text = "把删不掉的文件或文件夹直接拖进此窗口，或点击右侧按钮选择..."
+            };
+            txtWrap.Controls.Add(_txtLockPath);
+
+            topCard.Controls.Add(txtWrap);
+            topCard.Controls.Add(lockBtnFlow);
 
             var listWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 10, 0, 0), BackColor = _cBg };
             var card = new RoundedCard { Dock = DockStyle.Fill, CornerRadius = 12, CardBackColor = _cSurface, BorderColor = _cBorder, Padding = new Padding(2) };
@@ -572,20 +573,22 @@ namespace GeekPlus
             card.Controls.Add(_lvLocks);
             listWrap.Controls.Add(card);
 
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 52, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
-            _lblLockStatus = new Label { Left = 2, Top = 18, Width = 520, Height = 24, ForeColor = _cMuted, Text = "基于 Windows Restart Manager API，支持拖拽检测被锁定的文件或目录。" };
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 56, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
+            var rightFlow3 = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, BackColor = _cBg, WrapContents = false, FlowDirection = FlowDirection.RightToLeft };
 
-            var btnKillOne = MakeDangerBtn("结束选中进程", 118);
-            btnKillOne.Location = new Point(560, 12);
-            btnKillOne.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            btnKillOne.Click += delegate { KillSelectedLockProcess(); };
-
-            var btnUnlockDel = MakePrimaryBtn("全部解锁并移入回收站", 180);
-            btnUnlockDel.Location = new Point(686, 12);
-            btnUnlockDel.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            var btnUnlockDel = MakePrimaryBtn("全部解锁并移入回收站");
+            btnUnlockDel.Margin = new Padding(8, 2, 0, 0);
             btnUnlockDel.Click += delegate { UnlockAndDeleteTarget(); };
 
-            bottom.Controls.AddRange(new Control[] { _lblLockStatus, btnKillOne, btnUnlockDel });
+            var btnKillOne = MakeDangerBtn("结束选中进程");
+            btnKillOne.Margin = new Padding(0, 2, 0, 0);
+            btnKillOne.Click += delegate { KillSelectedLockProcess(); };
+
+            rightFlow3.Controls.AddRange(new Control[] { btnUnlockDel, btnKillOne });
+
+            _lblLockStatus = new Label { Dock = DockStyle.Fill, ForeColor = _cMuted, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Text = "基于 Windows Restart Manager API，支持拖拽检测被锁定的文件或目录。" };
+            bottom.Controls.Add(_lblLockStatus);
+            bottom.Controls.Add(rightFlow3);
 
             panel.Controls.Add(listWrap);
             panel.Controls.Add(topCard);
@@ -716,32 +719,33 @@ namespace GeekPlus
             };
             card.Controls.Add(_lvDevCache);
 
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 52, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
-            _lblDevStatus = new Label { Left = 2, Top = 18, Width = 540, Height = 24, ForeColor = _cMuted, Text = "扫描 npm / pnpm / pip / uv / NuGet / Gradle / Maven / Cargo / Go / VS Code 缓存..." };
-
-            var btnRescan = MakeSecBtn("↻ 重新扫描", 104);
-            btnRescan.Location = new Point(580, 12);
-            btnRescan.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            btnRescan.Click += delegate { StartDevCacheScan(); };
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 56, BackColor = _cBg, Padding = new Padding(0, 10, 0, 0) };
+            var rightFlow4 = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, BackColor = _cBg, WrapContents = false, FlowDirection = FlowDirection.RightToLeft };
 
             _btnDevClean = new FluentButton
             {
                 Text = "一键清理选中开发缓存",
-                Left = 692,
-                Top = 12,
-                Width = 180,
-                Height = 34,
+                Height = 36,
                 CornerRadius = 9,
-                Anchor = AnchorStyles.Right | AnchorStyles.Top,
                 UseGradient = true,
                 NormalColor = Color.FromArgb(16, 185, 129),
                 NormalColor2 = Color.FromArgb(5, 150, 105),
                 ForeColor = Color.White,
-                Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold)
+                Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold),
+                Margin = new Padding(8, 2, 0, 0)
             };
+            _btnDevClean.Width = Math.Max(160, TextRenderer.MeasureText(_btnDevClean.Text, _btnDevClean.Font).Width + 32);
             _btnDevClean.Click += delegate { CleanSelectedDevCaches(); };
 
-            bottom.Controls.AddRange(new Control[] { _lblDevStatus, btnRescan, _btnDevClean });
+            var btnRescan = MakeSecBtn("↻ 重新扫描");
+            btnRescan.Margin = new Padding(0, 2, 0, 0);
+            btnRescan.Click += delegate { StartDevCacheScan(); };
+
+            rightFlow4.Controls.AddRange(new Control[] { _btnDevClean, btnRescan });
+
+            _lblDevStatus = new Label { Dock = DockStyle.Fill, ForeColor = _cMuted, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Text = "扫描 npm / pnpm / pip / uv / NuGet / Gradle / Maven / Cargo / Go / VS Code 缓存..." };
+            bottom.Controls.Add(_lblDevStatus);
+            bottom.Controls.Add(rightFlow4);
 
             panel.Controls.Add(card);
             panel.Controls.Add(bottom);
@@ -857,13 +861,12 @@ namespace GeekPlus
         }
 
         // ==================== HELPERS ====================
-        private FluentButton MakePrimaryBtn(string text, int width)
+        private FluentButton MakePrimaryBtn(string text)
         {
-            return new FluentButton
+            var b = new FluentButton
             {
                 Text = text,
-                Width = width,
-                Height = 34,
+                Height = 36,
                 CornerRadius = 9,
                 Margin = new Padding(0, 3, 8, 0),
                 UseGradient = true,
@@ -872,15 +875,16 @@ namespace GeekPlus
                 ForeColor = Color.White,
                 Font = new Font("Microsoft YaHei UI", 8.8f, FontStyle.Bold)
             };
+            b.Width = Math.Max(86, TextRenderer.MeasureText(b.Text, b.Font).Width + 30);
+            return b;
         }
 
-        private FluentButton MakeSecBtn(string text, int width)
+        private FluentButton MakeSecBtn(string text)
         {
-            return new FluentButton
+            var b = new FluentButton
             {
                 Text = text,
-                Width = width,
-                Height = 34,
+                Height = 36,
                 CornerRadius = 9,
                 Margin = new Padding(0, 3, 8, 0),
                 NormalColor = _cElevated,
@@ -890,15 +894,16 @@ namespace GeekPlus
                 ForeColor = _cText,
                 Font = new Font("Microsoft YaHei UI", 8.8f)
             };
+            b.Width = Math.Max(78, TextRenderer.MeasureText(b.Text, b.Font).Width + 28);
+            return b;
         }
 
-        private FluentButton MakeDangerBtn(string text, int width)
+        private FluentButton MakeDangerBtn(string text)
         {
-            return new FluentButton
+            var b = new FluentButton
             {
                 Text = text,
-                Width = width,
-                Height = 34,
+                Height = 36,
                 CornerRadius = 9,
                 NormalColor = _darkMode ? Color.FromArgb(62, 27, 34) : Color.FromArgb(254, 242, 242),
                 HoverColor = _darkMode ? Color.FromArgb(88, 34, 42) : Color.FromArgb(254, 226, 226),
@@ -907,6 +912,8 @@ namespace GeekPlus
                 ForeColor = _darkMode ? Color.FromArgb(252, 165, 165) : Color.FromArgb(185, 28, 28),
                 Font = new Font("Microsoft YaHei UI", 8.8f, FontStyle.Bold)
             };
+            b.Width = Math.Max(82, TextRenderer.MeasureText(b.Text, b.Font).Width + 28);
+            return b;
         }
 
         private void SafeUi(Action action)

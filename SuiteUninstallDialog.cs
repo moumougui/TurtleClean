@@ -224,91 +224,90 @@ namespace GeekPlus
             split.Panel2.Controls.Add(rightPanel);
             body.Controls.Add(split);
 
-            // Bottom Footer Bar
-            var footer = new Panel { Dock = DockStyle.Bottom, Height = 96, BackColor = _cCard, Padding = new Padding(16, 10, 16, 10) };
+            // Bottom Footer Bar (DPI-safe Docked FlowLayoutPanels — zero off-screen clipping!)
+            var footer = new Panel { Dock = DockStyle.Bottom, Height = 104, BackColor = _cCard, Padding = new Padding(16, 10, 16, 12) };
 
-            _progress = new ProgressBar
-            {
-                Left = 16,
-                Top = 10,
-                Width = 970,
-                Height = 8,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
-                Visible = false
-            };
+            _progress = new ProgressBar { Dock = DockStyle.Top, Height = 6, Visible = false };
 
+            var topStatusRow = new Panel { Dock = DockStyle.Top, Height = 26, BackColor = _cCard };
             _lblStatus = new Label
             {
-                Left = 16,
-                Top = 22,
-                Width = 560,
-                Height = 20,
+                Dock = DockStyle.Fill,
                 ForeColor = _cMuted,
                 BackColor = _cCard,
+                TextAlign = ContentAlignment.MiddleLeft,
                 Text = "勾选左侧家族中的软件后，点击右下角开始一键批量卸载。"
             };
-
             _chkPreferQuiet = new CheckBox
             {
-                Text = "优先尝试静默卸载（尽量减少逐个点确认弹窗）",
-                Left = 16,
-                Top = 52,
-                Width = 340,
+                Text = "优先静默卸载（少点弹窗）",
+                Dock = DockStyle.Right,
+                AutoSize = true,
                 Checked = true,
                 ForeColor = _cText,
-                BackColor = _cCard
+                BackColor = _cCard,
+                Padding = new Padding(8, 2, 0, 0)
             };
+            topStatusRow.Controls.Add(_lblStatus);
+            topStatusRow.Controls.Add(_chkPreferQuiet);
 
-            _btnSelectAll = MakeSecondaryBtn("全选", 366, 66);
+            var btnRow = new Panel { Dock = DockStyle.Fill, BackColor = _cCard, Padding = new Padding(0, 8, 0, 0) };
+            var leftFlow = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, BackColor = _cCard, WrapContents = false };
+            var rightFlow = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, BackColor = _cCard, WrapContents = false, FlowDirection = FlowDirection.RightToLeft };
+
+            _btnSelectAll = MakeSecondaryBtn("全选");
             _btnSelectAll.Click += delegate { SetAllChecked(true); };
 
-            _btnSelectNone = MakeSecondaryBtn("全不选", 440, 72);
+            _btnSelectNone = MakeSecondaryBtn("全不选");
             _btnSelectNone.Click += delegate { SetAllChecked(false); };
+
+            leftFlow.Controls.AddRange(new Control[] { _btnSelectAll, _btnSelectNone });
+
+            _btnBatchUninstall = new FluentButton
+            {
+                Text = "一口气卸载 + 合并扫残留",
+                Height = 36,
+                CornerRadius = 9,
+                UseGradient = true,
+                NormalColor = Color.FromArgb(59, 130, 246),
+                NormalColor2 = Color.FromArgb(37, 99, 235),
+                ForeColor = Color.White,
+                Font = new Font("Microsoft YaHei UI", 9.2f, FontStyle.Bold),
+                Margin = new Padding(10, 0, 0, 0)
+            };
+            _btnBatchUninstall.Width = Math.Max(180, TextRenderer.MeasureText(_btnBatchUninstall.Text, _btnBatchUninstall.Font).Width + 34);
+            _btnBatchUninstall.Click += delegate { ExecuteBatch(false); };
 
             _btnBatchForce = new FluentButton
             {
                 Text = "批量强制清理",
-                Left = 560,
-                Top = 48,
-                Width = 122,
                 Height = 36,
                 CornerRadius = 9,
-                Anchor = AnchorStyles.Right | AnchorStyles.Top,
                 Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold),
                 NormalColor = _darkMode ? Color.FromArgb(62, 27, 34) : Color.FromArgb(254, 242, 242),
                 HoverColor = _darkMode ? Color.FromArgb(88, 34, 42) : Color.FromArgb(254, 226, 226),
                 PressColor = _darkMode ? Color.FromArgb(127, 29, 29) : Color.FromArgb(252, 165, 165),
                 BorderColor = _darkMode ? Color.FromArgb(153, 47, 58) : Color.FromArgb(248, 113, 113),
-                ForeColor = _darkMode ? Color.FromArgb(252, 165, 165) : Color.FromArgb(185, 28, 28)
+                ForeColor = _darkMode ? Color.FromArgb(252, 165, 165) : Color.FromArgb(185, 28, 28),
+                Margin = new Padding(10, 0, 0, 0)
             };
+            _btnBatchForce.Width = Math.Max(110, TextRenderer.MeasureText(_btnBatchForce.Text, _btnBatchForce.Font).Width + 30);
             _btnBatchForce.Click += delegate { ExecuteBatch(true); };
 
-            _btnBatchUninstall = new FluentButton
-            {
-                Text = "一口气卸载 + 合并扫残留",
-                Left = 690,
-                Top = 48,
-                Width = 198,
-                Height = 36,
-                CornerRadius = 9,
-                Anchor = AnchorStyles.Right | AnchorStyles.Top,
-                UseGradient = true,
-                NormalColor = Color.FromArgb(59, 130, 246),
-                NormalColor2 = Color.FromArgb(37, 99, 235),
-                ForeColor = Color.White,
-                Font = new Font("Microsoft YaHei UI", 9.2f, FontStyle.Bold)
-            };
-            _btnBatchUninstall.Click += delegate { ExecuteBatch(false); };
-
-            _btnClose = MakeSecondaryBtn("关闭", 896, 86);
-            _btnClose.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            _btnClose = MakeSecondaryBtn("关闭");
+            _btnClose.Margin = new Padding(0);
             _btnClose.Click += delegate { this.Close(); };
 
-            footer.Controls.AddRange(new Control[]
-            {
-                _progress, _lblStatus, _chkPreferQuiet,
-                _btnSelectAll, _btnSelectNone, _btnBatchForce, _btnBatchUninstall, _btnClose
-            });
+            rightFlow.Controls.Add(_btnBatchUninstall);
+            rightFlow.Controls.Add(_btnBatchForce);
+            rightFlow.Controls.Add(_btnClose);
+
+            btnRow.Controls.Add(leftFlow);
+            btnRow.Controls.Add(rightFlow);
+
+            footer.Controls.Add(btnRow);
+            footer.Controls.Add(topStatusRow);
+            footer.Controls.Add(_progress);
 
             this.Controls.Add(body);
             this.Controls.Add(topBanner);
@@ -329,14 +328,11 @@ namespace GeekPlus
             };
         }
 
-        private FluentButton MakeSecondaryBtn(string text, int left, int width)
+        private FluentButton MakeSecondaryBtn(string text)
         {
-            return new FluentButton
+            var b = new FluentButton
             {
                 Text = text,
-                Left = left,
-                Top = 48,
-                Width = width,
                 Height = 36,
                 CornerRadius = 9,
                 NormalColor = _cElevated,
@@ -344,8 +340,11 @@ namespace GeekPlus
                 PressColor = _cBg,
                 BorderColor = _cBorder,
                 ForeColor = _cText,
-                Font = new Font("Microsoft YaHei UI", 8.8f)
+                Font = new Font("Microsoft YaHei UI", 8.8f),
+                Margin = new Padding(0, 0, 8, 0)
             };
+            b.Width = Math.Max(72, TextRenderer.MeasureText(b.Text, b.Font).Width + 28);
+            return b;
         }
 
         private void OnDrawHeader(object sender, DrawListViewColumnHeaderEventArgs e)

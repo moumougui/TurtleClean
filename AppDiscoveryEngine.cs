@@ -60,6 +60,7 @@ namespace GeekPlus
 
             Report(progressCallback, "正在关联真实安装目录并去重...");
             EnrichAndResolvePaths(results);
+            DeduplicateSameInstallLocation(results);
 
             return results.OrderBy(a => a.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
@@ -508,10 +509,14 @@ namespace GeekPlus
 
                             InstalledApp match = list.FirstOrDefault(a =>
                                 a.DisplayName.Equals(name, StringComparison.OrdinalIgnoreCase) ||
-                                (!string.IsNullOrEmpty(a.RegistryKeyPath) && a.RegistryKeyPath.EndsWith("Steam App " + appId, StringComparison.OrdinalIgnoreCase)));
+                                (!string.IsNullOrEmpty(a.RegistryKeyPath) && a.RegistryKeyPath.EndsWith("Steam App " + appId, StringComparison.OrdinalIgnoreCase)) ||
+                                (!string.IsNullOrEmpty(a.InstallLocation) && SafePathHelper.NormalizeDir(a.InstallLocation).Equals(fullGameDir, StringComparison.OrdinalIgnoreCase)));
 
                             if (match != null)
                             {
+                                // Prefer clean Steam game name if existing registry name has garbled '??' characters
+                                if (match.DisplayName.Contains("??") && !name.Contains("??"))
+                                    match.DisplayName = name;
                                 match.SourceType = AppSourceType.GameSteam;
                                 match.SourceLabel = "Steam (已关联游戏目录)";
                                 match.InstallLocation = fullGameDir;
@@ -760,6 +765,68 @@ namespace GeekPlus
                     }
                 }
             }
+        }
+
+        private static void DeduplicateSameInstallLocation(List<InstalledApp> list)
+        {
+            if (list == null || list.Count < 2) return;
+            var byDir = new Dictionary<string, InstalledApp>(StringComparer.OrdinalIgnoreCase);
+            var toRemove = new HashSet<InstalledApp>();
+
+            foreach (InstalledApp app in list)
+            {
+                string normDir = SafePathHelper.NormalizeDir(app.InstallLocation);
+                if (string.IsNullOrEmpty(normDir) || !SafePathHelper.IsSafeAppDirectory(normDir))
+                    continue;
+
+                InstalledApp existing;
+                if (!byDir.TryGetValue(normDir, out existing))
+                {
+                    byDir[normDir] = app;
+                    continue;
+                }
+
+                // Merge when at least one entry is a game platform (e.g. Steam + EA App / Ubisoft / Rockstar)
+                // or when one name has garbled '??' characters pointing to the exact same folder
+                bool isGameDup = IsGameSource(app.SourceType) || IsGameSource(existing.SourceType);
+                bool hasGarbled = app.DisplayName.Contains("??") || existing.DisplayName.Contains("??");
+                if (!isGameDup && !hasGarbled)
+                    continue;
+
+                // Pick the cleaner / richer primary entry
+                int scoreExisting = ScoreEntryQuality(existing);
+                int scoreIncoming = ScoreEntryQuality(app);
+
+                InstalledApp winner = scoreIncoming > scoreExisting ? app : existing;
+                InstalledApp loser = (winner == app) ? existing : app;
+
+                MergeAppInfo(winner, loser);
+                foreach (PathSizeEntry rp in loser.RelatedPaths)
+                    SafePathHelper.AddUniquePath(winner.RelatedPaths, rp.Label, rp.Path);
+
+                byDir[normDir] = winner;
+                toRemove.Add(loser);
+            }
+
+            if (toRemove.Count > 0)
+                list.RemoveAll(a => toRemove.Contains(a));
+        }
+
+        private static bool IsGameSource(AppSourceType st)
+        {
+            return st == AppSourceType.GameSteam || st == AppSourceType.GameRiot ||
+                   st == AppSourceType.GameWeGame || st == AppSourceType.GameEpic;
+        }
+
+        private static int ScoreEntryQuality(InstalledApp app)
+        {
+            int score = 0;
+            if (IsGameSource(app.SourceType)) score += 30;
+            if (!string.IsNullOrEmpty(app.DisplayName) && !app.DisplayName.Contains("??")) score += 20;
+            if (app.RegistryEstimatedBytes > 0) score += 5;
+            if (!string.IsNullOrEmpty(app.UninstallString)) score += 5;
+            if (!string.IsNullOrEmpty(app.RegistryKeyPath)) score += 3;
+            return score;
         }
 
         private static bool IsValorantMatch(string name)

@@ -264,64 +264,69 @@ namespace GeekPlus
             listCard.Controls.Add(_lvJunk);
             body.Controls.Add(listCard);
 
-            // Footer
-            var footer = new Panel { Dock = DockStyle.Bottom, Height = 88, BackColor = _cCard, Padding = new Padding(16, 10, 16, 10) };
+            // Footer (DPI-safe Left/Right FlowLayoutPanels — zero off-screen clipping!)
+            var footer = new Panel { Dock = DockStyle.Bottom, Height = 96, BackColor = _cCard, Padding = new Padding(16, 10, 16, 12) };
 
             _progress = new ProgressBar
             {
-                Left = 16,
-                Top = 10,
-                Width = 930,
-                Height = 8,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Dock = DockStyle.Top,
+                Height = 6,
                 Visible = false
             };
 
             _lblStatus = new Label
             {
-                Left = 16,
-                Top = 22,
-                Width = 620,
-                Height = 20,
+                Dock = DockStyle.Top,
+                Height = 24,
                 ForeColor = _cMuted,
                 BackColor = _cCard,
+                TextAlign = ContentAlignment.MiddleLeft,
                 Text = "正在初始化扫描..."
             };
 
-            _btnSelectAll = MakeSecondaryBtn("全选", 16, 68);
+            var btnRow = new Panel { Dock = DockStyle.Fill, BackColor = _cCard, Padding = new Padding(0, 6, 0, 0) };
+            var leftFlow = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, BackColor = _cCard, WrapContents = false };
+            var rightFlow = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, BackColor = _cCard, WrapContents = false, FlowDirection = FlowDirection.RightToLeft };
+
+            _btnSelectAll = MakeSecondaryBtn("全选");
             _btnSelectAll.Click += delegate { SetAllChecked(true); };
 
-            _btnSelectNone = MakeSecondaryBtn("全不选", 92, 74);
+            _btnSelectNone = MakeSecondaryBtn("全不选");
             _btnSelectNone.Click += delegate { SetAllChecked(false); };
 
-            _btnRescan = MakeSecondaryBtn("↻ 重新扫描选中盘", 174, 146);
+            _btnRescan = MakeSecondaryBtn("↻ 重新扫描选中盘");
             _btnRescan.Click += delegate { StartScan(); };
+
+            leftFlow.Controls.AddRange(new Control[] { _btnSelectAll, _btnSelectNone, _btnRescan });
 
             _btnClean = new FluentButton
             {
                 Text = "一键清理选中项",
-                Left = 668,
-                Top = 44,
-                Width = 176,
                 Height = 36,
                 CornerRadius = 9,
-                Anchor = AnchorStyles.Right | AnchorStyles.Top,
                 UseGradient = true,
                 NormalColor = Color.FromArgb(16, 185, 129),
                 NormalColor2 = Color.FromArgb(5, 150, 105),
                 ForeColor = Color.White,
-                Font = new Font("Microsoft YaHei UI", 9.2f, FontStyle.Bold)
+                Font = new Font("Microsoft YaHei UI", 9.2f, FontStyle.Bold),
+                Margin = new Padding(10, 0, 0, 0)
             };
+            _btnClean.Width = Math.Max(140, TextRenderer.MeasureText(_btnClean.Text, _btnClean.Font).Width + 36);
             _btnClean.Click += OnCleanClick;
 
-            _btnClose = MakeSecondaryBtn("关闭", 852, 92);
-            _btnClose.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            _btnClose = MakeSecondaryBtn("关闭");
+            _btnClose.Margin = new Padding(0);
             _btnClose.Click += delegate { this.Close(); };
 
-            footer.Controls.AddRange(new Control[]
-            {
-                _progress, _lblStatus, _btnSelectAll, _btnSelectNone, _btnRescan, _btnClean, _btnClose
-            });
+            rightFlow.Controls.Add(_btnClean);
+            rightFlow.Controls.Add(_btnClose);
+
+            btnRow.Controls.Add(leftFlow);
+            btnRow.Controls.Add(rightFlow);
+
+            footer.Controls.Add(btnRow);
+            footer.Controls.Add(_lblStatus);
+            footer.Controls.Add(_progress);
 
             this.Controls.Add(body);
             this.Controls.Add(drivesWrap);
@@ -329,14 +334,11 @@ namespace GeekPlus
             this.Controls.Add(footer);
         }
 
-        private FluentButton MakeSecondaryBtn(string text, int left, int width)
+        private FluentButton MakeSecondaryBtn(string text)
         {
-            return new FluentButton
+            var b = new FluentButton
             {
                 Text = text,
-                Left = left,
-                Top = 44,
-                Width = width,
                 Height = 36,
                 CornerRadius = 9,
                 NormalColor = _cElevated,
@@ -344,8 +346,11 @@ namespace GeekPlus
                 PressColor = _cBg,
                 BorderColor = _cBorder,
                 ForeColor = _cText,
-                Font = new Font("Microsoft YaHei UI", 8.8f)
+                Font = new Font("Microsoft YaHei UI", 8.8f),
+                Margin = new Padding(0, 0, 8, 0)
             };
+            b.Width = Math.Max(72, TextRenderer.MeasureText(b.Text, b.Font).Width + 28);
+            return b;
         }
 
         private void RefreshDriveCards()
